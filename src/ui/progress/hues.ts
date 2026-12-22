@@ -1,0 +1,1 @@
+export const HUE: Record<string, string> = { NAT: "#f2c46d", INT: "#7fb3e0", ORD: "#f19b7f", DIV: "#8fcf8a", POW: "#b9a2e8", FRA: "#f4a7c0", DEC: "#7fd6c9", PAT: "#e6d27a", APP: "#f5b36b", COM: "#a9b8f0", ARI: "#ee8f6a" };

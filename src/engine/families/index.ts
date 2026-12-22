@@ -1,0 +1,12 @@
+import "./nat";
+import "./int";
+import "./ord";
+import "./div";
+import "./pow";
+import "./fra";
+import "./dec";
+import "./pat";
+import "./app";
+import "./com";
+import "./exam";
+import "./ari";

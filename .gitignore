@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.superpowers/
+.env*
+!.env.example
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+tests/e2e/.state.json
+test-results/
+.DS_Store
+
+# Private school material (student exams, solutions). Never commit.
+resources/
