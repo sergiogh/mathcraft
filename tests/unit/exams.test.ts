@@ -41,6 +41,9 @@ describe("blueprints", () => {
 });
 
 describe("buildExam", () => {
+  test("a unit paper keeps all its questions whatever units are enabled", () => {
+    expect(buildExam(getBlueprint("unit_NAT"), ["FRA"], "s").slots.map((x) => x.id)).toEqual(getBlueprint("unit_NAT").slots.map((x) => x.id));
+  });
   test("disabled units are dropped and the total stays exactly 10", () => {
     const ex = buildExam(getBlueprint("term45"), ["NAT", "INT", "ORD", "DIV", "POW", "FRA", "PAT", "APP", "COM"], "seed");
     expect(ex.slots.some((s) => s.familyId.startsWith("DEC."))).toBe(false);

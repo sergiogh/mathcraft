@@ -130,3 +130,12 @@ Spec: `docs/superpowers/specs/2026-12-22-pistas-design.md`.
 - Ruling: the item view reports hintsOpened; the player replays opened rungs after a reload (free, idempotent) and ignores double clicks — cost if wrong: one extra request per opened rung on reload.
 - Deferred: hand-written ladders (approach B) for the 63 variants without steps, starting with those with the most errors.
 - minor (deferred): the review view still serves the stored hintCount (harmless once closed); the mask needs spaces around = (generated text always has them); the forced mask on the last line sometimes hides a value already in the prompt.
+
+## Exam review, safe hand-in, assignments (2026-12-23, branch fix-exam-review-assignments)
+
+Evidence (read-only production queries): the reported exam had every answer the client sent stored on time; the last question received no request (time ran out). The review page showed every single-answer exam question as "—" and "Todavía no" (it read exam answers one level too deep and took correctness from practice attempts, which exams do not have).
+- Ruling: exam review shows the on-time answer per part as typed, the graded state per question, its points and the paper's total; unanswered questions are listed as "Sin responder". Late answers are not shown (they were not graded) — cost if wrong: a student does not see what she typed after time ran out.
+- Ruling: hand-in waits for saves in flight and resends pending ones; with time left it refuses to hand in over unsaved answers and says so; at the deadline it hands in anyway — cost if wrong: a permanently failing save blocks an early hand-in until the deadline.
+- Ruling: a guardian assignment is practised as assigned, ignoring the student's unit settings; the session carries the assignment id and finishing it with at least one answer marks it done — cost if wrong: an assignment can bring in a unit the guardian disabled elsewhere.
+- Ruling: unit papers ("Control de …") are never cut down by unit settings; only the term exam is — cost if wrong: none.
+- Ruling: migration 009 enables all units for every profile (owner's request) and titles the post-exam practice in Spanish; ticking every unit is stored as "all" and the settings form shows "all" as all ticked — cost if wrong: a guardian's earlier unit restriction is lost and must be set again.

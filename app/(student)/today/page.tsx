@@ -83,7 +83,7 @@ export default async function TodayPage() {
               {x.due_date ? <span className="muted small"> · para el {shortDate(x.due_date)}</span> : null}</span>
               {x.scope_json.paperId
                 ? <StartSession className="btn secondary sm" body={{ mode: "exam", scope: { blueprintId: x.scope_json.paperId }, timed: x.scope_json.timed }} label="Empezar simulacro" />
-                : <StartSession className="btn secondary sm" body={{ mode: "practice", scope: { skillIds: x.scope_json.skillIds } }} label="Practicar" />}</div>
+                : <StartSession className="btn secondary sm" body={{ mode: "practice", assignmentId: x.id }} label="Practicar" />}</div>
           ))}
         </section>
       )}

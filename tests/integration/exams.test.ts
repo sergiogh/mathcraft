@@ -71,6 +71,31 @@ describe("exams", () => {
     expect(rv.body.items[0].workedSolution.length).toBeGreaterThan(0);
   });
 
+  it("review shows each saved exam answer as typed and its real grade; unanswered ones are blank", async () => {
+    const f = await family();
+    const e = await startExam(f.studentCookie, "unit_FRA");
+    const single = e.items.filter((i: { exercise: { parts?: unknown } }) => !i.exercise.parts);
+    const [first, second, untouched] = single;
+    await answerAll(f.studentCookie, e.sessionId, first.itemId);
+    expect((await put(f.studentCookie, e.sessionId, { itemId: second.itemId, partId: "main", input: { text: "999/1000" }, revision: 1 })).status).toBe(200);
+    const last = e.items[e.items.length - 1];
+    const lastEx = await privateOf(last.itemId);
+    expect(lastEx.answer.kind).toBe("steps");
+    const canonLast = canonicalInput(lastEx.answer) as { parts: Record<string, unknown> };
+    const [p0, v0] = Object.entries(canonLast.parts)[0]!;
+    expect((await put(f.studentCookie, e.sessionId, { itemId: last.itemId, partId: p0, input: v0, revision: 1 })).status).toBe(200);
+    await call(Finish.POST, "POST", "/x", { cookie: f.studentCookie, params: { id: e.sessionId } });
+
+    const rv = (await call(Review.GET, "GET", "/x", { cookie: f.studentCookie, params: { id: e.sessionId } })).body;
+    const byId = new Map(rv.items.map((i: { itemId: string }) => [i.itemId, i]));
+    const r0 = byId.get(first.itemId) as Record<string, unknown>, r1 = byId.get(second.itemId) as Record<string, unknown>, rl = byId.get(last.itemId) as Record<string, unknown>;
+    expect(r0).toMatchObject({ input: canonicalInput((await privateOf(first.itemId)).answer), correct: true, points: { earned: "1", max: "1" } });
+    expect(r1).toMatchObject({ input: { text: "999/1000" }, correct: false, points: { earned: "0" } });
+    expect(rl).toMatchObject({ input: { parts: { [p0]: v0 } }, correct: false });
+    expect(byId.get(untouched.itemId)).toMatchObject({ input: null, correct: false, state: "skipped" });
+    expect(rv.result).toMatchObject({ raw: expect.any(String), max: "10" });
+  });
+
   it("expiry grades saved answers; late saves are kept as late and ignored", async () => {
     const f = await family();
     const e = await startExam(f.studentCookie, "unit_DEC");
@@ -84,7 +109,7 @@ describe("exams", () => {
     expect(g.body.state).toBe("completed");
     expect(Number(eval(g.body.result.raw))).toBeCloseTo(Number(eval(target.points)), 6);
     expect((await query("SELECT late FROM exam_answers WHERE session_item_id = $1", [other.itemId]))[0]).toMatchObject({ late: true });
-    expect((await query("SELECT source, scope_json FROM assignments"))[0]).toMatchObject({ source: "exam" });
+    expect((await query("SELECT source, scope_json FROM assignments"))[0]).toMatchObject({ source: "exam", scope_json: { label: "Práctica después del examen" } });
   });
 
   it("untimed exam has no deadline; a retake is attempt 2", async () => {

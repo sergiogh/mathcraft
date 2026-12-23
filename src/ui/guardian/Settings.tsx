@@ -30,7 +30,7 @@ export function ProfileSettings({ profileId, initial, units }: { profileId: stri
       <label htmlFor="tp">Cronómetro</label>
       <select id="tp" name="timerPref" defaultValue={initial.timerPref}><option value="off">Desactivado</option><option value="calm">Tranquilo (sin cuenta atrás)</option><option value="visible">Visible</option></select>
       <fieldset className="grid" style={{ gap: ".3rem" }}><legend>Islas activadas</legend>
-        {units.map((u) => <label key={u.id} className="row nowrap"><input type="checkbox" name="units" value={u.id} defaultChecked={initial.enabledUnits.includes(u.id)} /> {u.name}</label>)}
+        {units.map((u) => <label key={u.id} className="row nowrap"><input type="checkbox" name="units" value={u.id} defaultChecked={initial.enabledUnits.length === 0 || initial.enabledUnits.includes(u.id)} /> {u.name}</label>)}
       </fieldset>
       <label htmlFor="tz">Zona horaria (para rachas y días)</label>
       <input id="tz" name="timezone" defaultValue={initial.timezone} />

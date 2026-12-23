@@ -20,6 +20,10 @@ export type Summary = {
 export async function finishSession(c: Queryable, s: SessionRow): Promise<Summary> {
   if (s.state === "completed" && s.config_json.summary) return s.config_json.summary as Summary;
   if (!OPEN_STATES.includes(s.state)) throw new Conflict("Esta sesión está cerrada.", "session_closed");
+  // Finishing the practice of a guardian assignment, with at least one answer, completes it.
+  if (s.config_json.assignmentId) await c.query(
+    "UPDATE assignments SET state = 'done' WHERE id = $1 AND profile_id = $2 AND state = 'open' AND EXISTS (SELECT 1 FROM attempts a JOIN session_items si ON si.id = a.session_item_id WHERE si.session_id = $3)",
+    [s.config_json.assignmentId, s.profile_id, s.id]);
   const atts = (await c.query<{ attempt_no: number; is_correct: boolean; independent: boolean; error_tags: ErrorTag[]; item: string; skill: string }>(
     `SELECT a.attempt_no, a.is_correct, a.independent, a.error_tags, si.id item, e.primary_skill_id skill
      FROM attempts a JOIN session_items si ON si.id = a.session_item_id JOIN exercises e ON e.id = si.exercise_id WHERE si.session_id = $1 ORDER BY a.submitted_at`, [s.id])).rows;

@@ -151,12 +151,28 @@ export function ExamRunner({ initial, title, userId }: { initial: ExamViewData; 
     return () => { window.removeEventListener("online", on); document.removeEventListener("visibilitychange", hide); clearInterval(retry); };
   }, [flushDrafts]);
 
+  /** Wait for a save in flight, then send whatever changed meanwhile; true only when nothing is left unsaved. */
+  const flushAll = useCallback(async (): Promise<boolean> => {
+    for (let i = 0; i < 3; i++) {
+      if (flushing.current) await flushing.current;
+      if (!(await flushDrafts())) return false;
+      if (!dirty.current.size) return true;
+    }
+    return dirty.current.size === 0;
+  }, [flushDrafts]);
+
   const submit = useCallback(async () => {
     if (finishing.current) return;
     finishing.current = true;
     setBusy(true); setError(null);
     if (timer.current) clearTimeout(timer.current);
-    await flushDrafts();
+    const saved = await flushAll();
+    // With time left, never hand in over unsaved answers: the server grades only what it has.
+    const timeLeft = !initial.deadlineAt || Date.now() + skew < Date.parse(initial.deadlineAt);
+    if (!saved && timeLeft) {
+      setError("No se han podido guardar todas tus respuestas, así que todavía no se ha entregado. Revisa la conexión y vuelve a pulsar Entregar.");
+      setBusy(false); finishing.current = false; return;
+    }
     try {
       await apiFetch(`/api/v1/sessions/${initial.sessionId}/finish`, { method: "POST", body: {} });
     } catch (e) {
@@ -166,7 +182,7 @@ export function ExamRunner({ initial, title, userId }: { initial: ExamViewData; 
     const v = await apiFetch<ExamViewData>(`/api/v1/sessions/${initial.sessionId}`).catch(() => null);
     if (v) setData(v);
     setConfirming(false); setBusy(false);
-  }, [flushDrafts, initial.sessionId]);
+  }, [flushAll, initial.sessionId, initial.deadlineAt, skew]);
 
   const deadline = data.deadlineAt ? Date.parse(data.deadlineAt) : null;
   const left = deadline !== null ? deadline - (now + skew) : null;

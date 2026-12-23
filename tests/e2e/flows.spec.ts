@@ -116,4 +116,35 @@ test("exam drafts survive a reload and the result shows criteria A–D", async (
   for (const k of ["A", "B", "C", "D"]) await expect(page.getByRole("rowheader", { name: new RegExp(`^${k} · `) })).toBeVisible();
   await page.getByRole("link", { name: "Ver todas las respuestas" }).click();
   await expect(page.getByRole("heading", { name: "Repaso", level: 1 })).toBeVisible();
+  // the review shows what was typed and the real grade, not "—" and "Todavía no"
+  const q = page.locator("article", { has: page.getByRole("heading", { name: `Pregunta ${idx + 1}`, exact: true }) });
+  await expect(q).toContainText(hook.answer.text);
+  await expect(q.locator(".pill")).toContainText("Bien");
+  await expect(page.getByText(/Simulacro: .* de 10 puntos/)).toBeVisible();
+});
+
+test("an exam is not handed in while an answer is unsaved", async ({ page }, info) => {
+  test.skip(info.project.name !== "chromium", "exam flow on desktop");
+  test.setTimeout(120_000);
+  await login(page, "student");
+  await page.goto("/challenges");
+  await page.locator(".spread", { hasText: "Control de números decimales" }).getByRole("button", { name: "Empezar", exact: true }).click();
+  await page.waitForURL("**/exams/**");
+  const id = page.url().split("/exams/")[1]!;
+  const v = await api(page, `/api/v1/sessions/${id}`);
+  const idx = v.items.findIndex((it: { exercise: { interaction: string } }) => it.exercise.interaction === "number");
+  const hook = await api(page, `/api/test/item?itemId=${v.items[idx].itemId}`);
+  await page.route("**/answers", (r) => (r.request().method() === "PUT" ? r.abort() : r.continue()));
+  await page.getByRole("button", { name: new RegExp(`^Pregunta ${idx + 1}(,|$)`) }).click();
+  await page.getByLabel("Tu respuesta").fill(hook.answer.text);
+  await page.getByRole("button", { name: "Entregar examen" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Entregar examen" }).click();
+  await expect(page.getByText("todavía no se ha entregado")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Resultado" })).toHaveCount(0);
+
+  await page.unroute("**/answers");
+  await page.getByRole("dialog").getByRole("button", { name: "Entregar examen" }).click();
+  await expect(page.getByRole("heading", { name: "Resultado" })).toBeVisible();
+  const rv = await api(page, `/api/v1/sessions/${id}/review`);
+  expect(rv.items[idx]).toMatchObject({ input: { text: hook.answer.text }, correct: true });
 });

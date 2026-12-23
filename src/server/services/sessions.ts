@@ -64,7 +64,7 @@ function fill(picked: Candidate[], pool: Candidate[], n: number): Candidate[] {
 const APPLIED: UnitId[] = ["APP", "PAT", "COM"];
 
 /** Freeze the order of skills/families for a whole session; exercises are generated a few at a time. */
-async function planQueue(c: Queryable, profileId: string, mode: PracticeMode, opts: { missionMode: MissionMode; minutes: number; skillIds?: string[]; unit?: UnitId; seed: string; diagnosticBlock?: number }): Promise<QueueEntry[]> {
+async function planQueue(c: Queryable, profileId: string, mode: PracticeMode, opts: { missionMode: MissionMode; minutes: number; skillIds?: string[]; unit?: UnitId; seed: string; diagnosticBlock?: number; assigned?: boolean }): Promise<QueueEntry[]> {
   if (mode === "diagnostic") {
     const block = DIAGNOSTIC_BLUEPRINT.slice((opts.diagnosticBlock ?? 0) * DIAGNOSTIC_BLOCK, ((opts.diagnosticBlock ?? 0) + 1) * DIAGNOSTIC_BLOCK);
     return block.flatMap((b) => {
@@ -86,7 +86,9 @@ async function planQueue(c: Queryable, profileId: string, mode: PracticeMode, op
   };
 
   if (mode === "practice" || mode === "assignment") {
-    const chosen = opts.skillIds?.length ? opts.skillIds.filter((s) => enabled.includes(s)) : enabled.filter((s) => SKILL_BY_ID.get(s)!.unit === opts.unit);
+    // What the guardian assigned is practised as assigned, even in units the student's settings leave out.
+    const chosen = opts.assigned ? (opts.skillIds ?? []).filter((s) => SKILL_BY_ID.has(s))
+      : opts.skillIds?.length ? opts.skillIds.filter((s) => enabled.includes(s)) : enabled.filter((s) => SKILL_BY_ID.get(s)!.unit === opts.unit);
     if (!chosen.length) throw new Conflict("No hay nada que practicar en esta selección.", "empty_scope");
     return block(buildCandidates(chosen, states, ev, now, opts.seed, chosen), 10, "practice");
   }
@@ -122,16 +124,25 @@ async function planQueue(c: Queryable, profileId: string, mode: PracticeMode, op
   return out;
 }
 
+/** The skills of an open skills assignment of this student. */
+async function assignedSkills(c: Queryable, profileId: string, assignmentId: string): Promise<string[]> {
+  const a = (await c.query<{ state: string; scope_json: { skillIds?: string[] } }>("SELECT state, scope_json FROM assignments WHERE id = $1 AND profile_id = $2", [assignmentId, profileId])).rows[0];
+  if (!a || !a.scope_json.skillIds?.length) throw new NotFound("Tarea desconocida.");
+  if (a.state !== "open") throw new Conflict("Esta tarea ya está cerrada.", "assignment_closed");
+  return a.scope_json.skillIds;
+}
+
 export type CreateInput = { mode: PracticeMode; missionMode?: MissionMode; minutes?: number; scope?: { skillIds?: string[]; unit?: UnitId }; assignmentId?: string };
 
 /** Create a session, or resume the open one of the same mode for today. */
 export async function createOrResume(c: PoolClient, actor: Actor & { profileId: string }, input: CreateInput): Promise<SessionRow> {
+  if (input.assignmentId) input = { ...input, mode: "practice", scope: { skillIds: await assignedSkills(c, actor.profileId, input.assignmentId) } };
   const today = localDate(new Date().toISOString(), actor.tz);
   const open = await c.query<SessionRow>(
     `SELECT *, local_date::text FROM sessions WHERE profile_id = $1 AND mode = $2 AND state = ANY($3) AND local_date = $4 ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
     [actor.profileId, input.mode, OPEN_STATES, today]);
   const existing = open.rows[0];
-  if (existing && (input.mode !== "practice" || JSON.stringify(existing.config_json.scope ?? null) === JSON.stringify(input.scope ?? null))) return existing;
+  if (existing && (input.mode !== "practice" || (JSON.stringify(existing.config_json.scope ?? null) === JSON.stringify(input.scope ?? null) && existing.config_json.assignmentId === input.assignmentId))) return existing;
   if (existing) await c.query("UPDATE sessions SET state = 'abandoned' WHERE id = $1", [existing.id]);
 
   const settings = await loadSettings(c, actor.profileId);
@@ -145,7 +156,7 @@ export async function createOrResume(c: PoolClient, actor: Actor & { profileId: 
     diagnosticBlock = Number(r.rows[0]!.n) % 2;
   }
   const seed = randomBytes(16).toString("hex");
-  const queue = await planQueue(c, actor.profileId, input.mode, { missionMode, minutes, skillIds: input.scope?.skillIds, unit: input.scope?.unit, seed, diagnosticBlock });
+  const queue = await planQueue(c, actor.profileId, input.mode, { missionMode, minutes, skillIds: input.scope?.skillIds, unit: input.scope?.unit, seed, diagnosticBlock, assigned: Boolean(input.assignmentId) });
   const config: SessionConfig = { missionMode, minutes, queue, scope: input.scope ?? null, assignmentId: input.assignmentId, diagnosticBlock };
   const r = await c.query<SessionRow>(
     `INSERT INTO sessions(profile_id, mode, local_date, timezone_snapshot, target_count, config_json) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *, local_date::text`,
@@ -285,19 +296,30 @@ export async function review(c: Queryable, sessionId: string, profileId: string)
   const all = await items(c, s.id);
   const atts = await c.query<{ session_item_id: string; attempt_no: number; input_json: unknown; is_correct: boolean; error_tags: string[] }>(
     `SELECT a.session_item_id, a.attempt_no, a.input_json, a.is_correct, a.error_tags FROM attempts a JOIN session_items si ON si.id = a.session_item_id WHERE si.session_id = $1 ORDER BY a.attempt_no`, [s.id]);
+  // Exams keep answers per part in exam_answers (graded at hand-in, only the on-time ones) and no attempts.
+  const isExam = s.mode === "exam";
   const exam = await c.query<{ session_item_id: string; part_id: string; input_json: unknown }>(
-    "SELECT ea.session_item_id, ea.part_id, ea.input_json FROM exam_answers ea JOIN session_items si ON si.id = ea.session_item_id WHERE si.session_id = $1", [s.id]);
+    "SELECT ea.session_item_id, ea.part_id, ea.input_json FROM exam_answers ea JOIN session_items si ON si.id = ea.session_item_id WHERE si.session_id = $1 AND NOT ea.late", [s.id]);
+  const slots = isExam ? new Map((await c.query<{ id: string; slot_json: { slotId: string } }>("SELECT id, slot_json FROM session_items WHERE session_id = $1", [s.id])).rows.map((r) => [r.id, r.slot_json.slotId])) : new Map<string, string>();
+  const bySlot = isExam ? ((await c.query<{ s: Record<string, { earned: string; max: string }> | null }>("SELECT rubric_json->'bySlot' s FROM exam_results WHERE session_id = $1", [s.id])).rows[0]?.s ?? {}) : {};
+  const examInput = (i: ItemRow) => {
+    const mine = exam.rows.filter((e) => e.session_item_id === i.id);
+    if (!mine.length) return null;
+    return i.private_json.answer.kind === "steps" ? { parts: Object.fromEntries(mine.map((e) => [e.part_id, e.input_json])) } : mine[0]!.input_json;
+  };
+  const summary = s.config_json.summary as { raw: string; max: string; byCriterion: unknown } | undefined;
   return {
     sessionId: s.id, mode: s.mode,
+    result: isExam && summary ? { raw: summary.raw, max: summary.max, byCriterion: summary.byCriterion } : undefined,
     items: all.map((i) => {
       const mine = atts.rows.filter((a) => a.session_item_id === i.id);
       const last = mine[mine.length - 1];
-      const examParts = exam.rows.filter((e) => e.session_item_id === i.id);
       return {
         itemId: i.id, position: i.position, section: i.kind, state: i.state,
         prompt: i.public_json.prompt, math: i.public_json.math, exercise: i.public_json,
-        input: last?.input_json ?? (examParts.length ? Object.fromEntries(examParts.map((e) => [e.part_id, e.input_json])) : null),
-        correct: last?.is_correct ?? null, firstCorrect: mine[0]?.is_correct ?? null,
+        input: isExam ? examInput(i) : last?.input_json ?? null,
+        correct: isExam ? i.state === "correct" : last?.is_correct ?? null, firstCorrect: isExam ? i.state === "correct" : mine[0]?.is_correct ?? null,
+        points: isExam ? bySlot[slots.get(i.id) ?? ""] : undefined,
         answer: canonicalInput(i.private_json.answer), workedSolution: i.private_json.workedSolution, tags: [...new Set(mine.flatMap((a) => a.error_tags))],
       };
     }),

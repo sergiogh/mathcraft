@@ -1,4 +1,5 @@
 import "server-only";
+import { UNITS } from "@/curriculum/units";
 import type { PoolClient } from "pg";
 import type { Queryable } from "../db";
 import { BadRequest, Conflict, NotFound } from "../http";
@@ -70,6 +71,8 @@ export async function getSettings(c: Queryable, actor: Actor, profileId: string)
 }
 
 export async function updateSettings(c: Queryable, actor: Actor, profileId: string, b: GuardianSettings) {
+  // Every unit ticked is stored as the empty list, which means "all units", including ones added later.
+  if (b.enabledUnits && UNITS.every((u) => b.enabledUnits!.includes(u.id))) b = { ...b, enabledUnits: [] };
   await c.query(
     `UPDATE profile_settings SET session_minutes = COALESCE($2, session_minutes), short_minutes = COALESCE($3, short_minutes), timer_pref = COALESCE($4, timer_pref),
        enabled_units = COALESCE($5, enabled_units), timezone = COALESCE($6, timezone), updated_at = now() WHERE profile_id = $1`,

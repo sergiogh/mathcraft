@@ -74,7 +74,8 @@ export function difficultyShare(bp: Blueprint): Record<number, number> {
 
 /** Freeze an exam: drop slots of disabled units, rescale to exactly 10, assign a fresh seed per slot. */
 export function buildExam(bp: Blueprint, enabledUnits: UnitId[], seed: string): { blueprintId: BlueprintId; minutes: number; slots: Slot[] } {
-  const enabled = enabledUnits.length ? new Set(enabledUnits) : null;
+  // Only the term exam drops units the student has not covered; a unit paper is chosen for its unit.
+  const enabled = enabledUnits.length && !bp.id.startsWith("unit_") ? new Set(enabledUnits) : null;
   let slots = bp.slots.filter((x) => !enabled || enabled.has(unitOf(x.familyId)) || ["APP", "COM", "PAT"].includes(unitOf(x.familyId)));
   if (slots.length === 0) slots = bp.slots;
   const total = slots.reduce((a, x) => a.add(x.points), Q.ZERO);

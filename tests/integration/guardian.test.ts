@@ -17,6 +17,7 @@ import * as Progress from "@app/api/v1/progress/route";
 import * as Leaderboard from "@app/api/v1/leaderboard/route";
 import { GET as Cron } from "@app/api/cron/retention/route";
 import { fluency } from "@/server/services/progress";
+import { UNITS } from "@/curriculum/units";
 import { call, mkReq, resetData, tokenFromLink } from "./helpers";
 import { addStudent, family, PASSWORD } from "./factory";
 import { attempt, rightAnswer, start, wrongAnswer } from "./play";
@@ -50,6 +51,9 @@ describe("guardian", () => {
     const s = await call(GSettings.PATCH, "PATCH", "/x", { cookie: f.guardianCookie, ...p(f.profileId), body: { enabledUnits: ["DEC", "FRA"], sessionMinutes: 15, retentionMonths: 6 } });
     expect(s.body).toMatchObject({ enabledUnits: ["DEC", "FRA"], sessionMinutes: 15, retentionMonths: 6 });
     expect((await call(GSettings.PATCH, "PATCH", "/x", { cookie: f.guardianCookie, ...p(f.profileId), body: { timezone: "Mars/Olympus" } })).status).toBe(400);
+    // ticking every unit is stored as "all units", so units added later are on too
+    const all = UNITS.map((u) => u.id);
+    expect((await call(GSettings.PATCH, "PATCH", "/x", { cookie: f.guardianCookie, ...p(f.profileId), body: { enabledUnits: all } })).body.enabledUnits).toEqual([]);
     await call(Notes.POST, "POST", "/x", { cookie: f.guardianCookie, ...p(f.profileId), body: { text: "Great week" } });
     expect((await call(Notes.GET, "GET", "/x", { cookie: f.guardianCookie, ...p(f.profileId) })).body.notes[0].text).toBe("Great week");
     expect((await call(Assign.POST, "POST", "/x", { cookie: f.guardianCookie, body: { profileId: f.profileId, skillIds: ["DEC.add"] } })).status).toBe(200);

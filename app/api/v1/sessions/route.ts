@@ -15,6 +15,7 @@ export const CreateBody = z.object({
   duration: z.union([z.literal(60), z.literal(90), z.literal(120)]).optional(),
   missionMode: z.enum(["short", "normal", "intensive"]).optional(),
   minutes: z.union([z.literal(10), z.literal(15), z.literal(20), z.literal(25), z.literal(30)]).optional(),
+  assignmentId: z.uuid().optional(),
   scope: z.object({ skillIds: z.array(z.string().max(40)).max(20).optional(), unit: z.enum(UnitIds).optional(), challengeId: z.string().max(40).optional(), blueprintId: z.string().max(60).optional() }).strict().optional(),
 }).strict();
 

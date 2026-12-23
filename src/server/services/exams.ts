@@ -181,7 +181,7 @@ export async function finishExam(c: Queryable, s: SessionRow): Promise<ExamSumma
   // One open exam-generated assignment per profile; system-created, so no guardian is named.
   await c.query("UPDATE assignments SET state = 'cancelled' WHERE profile_id = $1 AND source = 'exam' AND state = 'open'", [s.profile_id]);
   if (remediationSkills.length)
-    await c.query("INSERT INTO assignments(guardian_id, profile_id, scope_json, source) VALUES (NULL, $1, $2, 'exam')", [s.profile_id, { skillIds: remediationSkills, sessionId: s.id, label: "Practice after your exam" }]);
+    await c.query("INSERT INTO assignments(guardian_id, profile_id, scope_json, source) VALUES (NULL, $1, $2, 'exam')", [s.profile_id, { skillIds: remediationSkills, sessionId: s.id, label: "Práctica después del examen" }]);
   const summary: ExamSummary = { raw: sc.raw.toString(), max: sc.max.toString(), grade10: sc.grade10, attemptIndex: prev + 1, blueprintId, byCriterion, xp: ins.rowCount ? XP.EXAM : 0, remediationSkills, status: "graded" };
   await c.query("UPDATE sessions SET state = 'completed', completed_at = now(), config_json = config_json || jsonb_build_object('summary', $2::jsonb) WHERE id = $1", [s.id, JSON.stringify(summary)]);
   return summary;
