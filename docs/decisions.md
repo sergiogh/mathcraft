@@ -159,3 +159,7 @@ Spec: `docs/superpowers/specs/2027-01-01-grupos-carreras-design.md`.
   - bonus dated on the settle day instead of the end day ("the race bonus is dated on the day the race ended"), RED→GREEN.
 - Ruling (after review): giveToque locks both profiles in id order before settling, serialising the opponent's cap and a concurrent move; the same lock order (profiles, then races) is used by moveStudent — cost if wrong: none.
 - minor (deferred): timeLeft is computed during server render of the group page (can drift by a few seconds on hydration).
+
+## Full keyboard for answers (2027-01-01, branch teclado-generico)
+
+- Ruling: every answer box (practice, exams, guardian question value) uses inputmode="text". Numeric pads have no "/", "-" and, in some locales, no decimal comma, so fractions, negatives and Spanish decimals could not be typed on phones; exams have no on-screen keypad to fall back on. The practice keypad (with / , − ^) stays on touch devices — cost if wrong: the phone shows letters too, one extra tap to reach digits.

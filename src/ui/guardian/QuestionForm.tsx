@@ -62,7 +62,7 @@ export function QuestionForm({ groups, initial }: { groups: { unit: string; skil
       {kind === "number" ? (
         <div className="grid">
           <label htmlFor="qf-value">Respuesta correcta (por ejemplo 2,5 o 3/4)</label>
-          <input id="qf-value" value={value} maxLength={32} inputMode="decimal" onChange={(e) => { setValue(e.target.value); setProbeResult(null); }} />
+          <input id="qf-value" value={value} maxLength={32} onChange={(e) => { setValue(e.target.value); setProbeResult(null); }} />
           <label htmlFor="qf-req">La respuesta debe ser</label>
           <select id="qf-req" value={require} onChange={(e) => { setRequire(e.target.value as Require); setProbeResult(null); }}>{REQUIRE.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
           <div className="row">

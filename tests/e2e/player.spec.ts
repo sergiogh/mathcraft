@@ -32,6 +32,8 @@ test("misconception feedback with lesson, stable layout, keypad on phones", asyn
   await expect(p2.getByRole("group", { name: "Teclado numérico" })).toBeVisible();
   for (const k of ["1", "Barra de fracción", "2"]) await p2.getByRole("button", { name: k, exact: true }).click();
   await expect(p2.getByLabel("Tu respuesta")).toHaveValue("1/2");
+  // If the student taps the box, the phone's own keyboard must be the full one: a numeric pad has no "/", "-" or (in some locales) ",".
+  await expect(p2.getByLabel("Tu respuesta")).toHaveAttribute("inputmode", "text");
   await noHorizontalScroll(p2);
   await phone.close();
 });

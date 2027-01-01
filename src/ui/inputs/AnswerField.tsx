@@ -32,7 +32,7 @@ export function AnswerField(p: FieldProps) {
     }
     default:
       return (
-        <TextField id={p.id} label={p.label} unit={p.unit} hint={HINTS[p.interaction]} inputMode={p.interaction === "expression" || p.interaction === "factorization" ? "text" : "decimal"}
+        <TextField id={p.id} label={p.label} unit={p.unit} hint={HINTS[p.interaction]}
           value={p.value && "text" in p.value ? p.value.text : ""} onChange={(text) => p.onChange({ text })} onFocus={() => p.onFocus?.()} onEnter={p.onEnter} disabled={p.disabled} autoFocus={p.autoFocus} />
       );
   }

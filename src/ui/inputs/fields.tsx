@@ -7,14 +7,18 @@ const Rich = ({ text, math }: { text: string; math?: string }) => {
   return node ? <MathView node={node} /> : <>{text}</>;
 };
 
-export function TextField({ id, label, value, onChange, onFocus, onEnter, unit, hint, disabled, inputMode = "decimal", autoFocus }: {
-  id: string; label: string; value: string; onChange: (v: string) => void; onFocus?: () => void; onEnter?: () => void; unit?: string; hint?: string; disabled?: boolean; inputMode?: "decimal" | "text"; autoFocus?: boolean;
+/**
+ * Answer box. Always the full text keyboard on phones: numeric pads lack "/", "-" and, in some locales, the decimal comma,
+ * so fractions, negatives and Spanish decimals could not be typed. Touch devices in practice also get the on-screen Keypad.
+ */
+export function TextField({ id, label, value, onChange, onFocus, onEnter, unit, hint, disabled, autoFocus }: {
+  id: string; label: string; value: string; onChange: (v: string) => void; onFocus?: () => void; onEnter?: () => void; unit?: string; hint?: string; disabled?: boolean; autoFocus?: boolean;
 }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <div className="row nowrap">
-        <input id={id} type="text" inputMode={inputMode} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={60}
+        <input id={id} type="text" inputMode="text" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={60}
           className="answer-input" value={value} disabled={disabled} autoFocus={autoFocus} aria-describedby={hint ? `${id}-hint` : undefined}
           onChange={(e) => onChange(e.target.value)} onFocus={onFocus} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter?.(); } }} />
         {unit && <span className="unit">{unit}</span>}

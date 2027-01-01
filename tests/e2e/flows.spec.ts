@@ -100,6 +100,8 @@ test("exam drafts survive a reload and the result shows criteria A–D", async (
   expect(idx).toBeGreaterThanOrEqual(0);
   const hook = await api(page, `/api/test/item?itemId=${v.items[idx].itemId}`);
   await page.getByRole("button", { name: new RegExp(`^Pregunta ${idx + 1}(,|$)`) }).click();
+  // Exams have no on-screen keypad: even a number box must open the full keyboard (negatives, "/", ",").
+  await expect(page.getByLabel("Tu respuesta")).toHaveAttribute("inputmode", "text");
   await page.getByLabel("Tu respuesta").fill(hook.answer.text);
   await expect(page.getByText("Todas las respuestas guardadas")).toBeVisible();
   await page.getByRole("button", { name: "Marcar para revisar" }).click();
