@@ -7,7 +7,7 @@ import { Avatar } from "@/ui/brand/Avatar";
 import { AddStudent } from "@/ui/guardian/AddStudent";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Familia" };
+export const metadata = { title: "Grupo" };
 
 const ago = (iso: string | null) => {
   if (!iso) return "todavía no";
@@ -17,12 +17,12 @@ const ago = (iso: string | null) => {
 
 export default async function GuardianHome() {
   const a = await requireGuardianPage();
-  const { profiles } = await listProfiles(pool(), a);
+  const { profiles, family } = await listProfiles(pool(), a);
   const withAlerts = await Promise.all(profiles.map(async (p) => ({ ...p, alerts: await alerts(pool(), p.profileId) })));
   return (
     <main className="page grid">
-      <h1>Familia</h1>
-      {withAlerts.length === 0 && <p className="muted">Todavía no hay alumnas. Añade una más abajo: recibirás un enlace de acceso de un solo uso para entregárselo.</p>}
+      <div><h1 style={{ marginBottom: 0 }}>{family.name}</h1><p className="muted" style={{ margin: 0 }}>Tu grupo{a.isAdmin ? <> · <Link href="/admin">Administrar grupos y tutores</Link></> : null}</p></div>
+      {withAlerts.length === 0 && <p className="muted">Todavía no hay estudiantes. Añade uno más abajo: recibirás un enlace de acceso de un solo uso para entregárselo.</p>}
       {withAlerts.map((p) => (
         <section key={p.profileId} className="card grid" aria-labelledby={`p-${p.profileId}`}>
           <div className="spread">

@@ -11,7 +11,7 @@ export function AddStudent() {
   const [busy, setBusy] = useState(false);
   return (
     <section className="card grid" aria-labelledby="add-h">
-      <h2 id="add-h" style={{ margin: 0 }}>Añadir una alumna</h2>
+      <h2 id="add-h" style={{ margin: 0 }}>Añadir un estudiante</h2>
       <form className="grid" onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);

@@ -13,13 +13,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const { profile } = await searchParams;
   const { profiles } = await listProfiles(pool(), a);
   const current = profiles.find((p) => p.profileId === profile) ?? profiles[0];
-  if (!current) return <main className="page"><h1>Ajustes</h1><p className="muted">Añade primero una alumna.</p></main>;
+  if (!current) return <main className="page"><h1>Ajustes</h1><p className="muted">Añade primero un estudiante.</p></main>;
   const s = await getSettings(pool(), a, current.profileId);
   return (
     <main className="page grid">
       <h1>Ajustes</h1>
       {profiles.length > 1 && (
-        <nav aria-label="Alumna" className="row">
+        <nav aria-label="Estudiante" className="row">
           {profiles.map((p) => <Link key={p.profileId} href={`/guardian/settings?profile=${p.profileId}`} aria-current={p.profileId === current.profileId ? "page" : undefined} className={`btn sm ${p.profileId === current.profileId ? "" : "secondary"}`}>{p.alias}</Link>)}
         </nav>
       )}

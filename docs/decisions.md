@@ -139,3 +139,23 @@ Evidence (read-only production queries): the reported exam had every answer the 
 - Ruling: a guardian assignment is practised as assigned, ignoring the student's unit settings; the session carries the assignment id and finishing it with at least one answer marks it done — cost if wrong: an assignment can bring in a unit the guardian disabled elsewhere.
 - Ruling: unit papers ("Control de …") are never cut down by unit settings; only the term exam is — cost if wrong: none.
 - Ruling: migration 009 enables all units for every profile (owner's request) and titles the post-exam practice in Spanish; ticking every unit is stored as "all" and the settings form shows "all" as all ticked — cost if wrong: a guardian's earlier unit restriction is lost and must be set again.
+
+## Groups, tutors and toque races (2027-01-01, branch grupos-carreras)
+
+Spec: `docs/superpowers/specs/2027-01-01-grupos-carreras-design.md`.
+- Ruling: a group is the existing family row plus a name; tutors are guardians of that row, so every guardian query keeps its isolation unchanged; one group per student (owner's choice) — cost if wrong: a student in two classes needs two accounts.
+- Ruling: super admin = users.is_admin, set only by `npm run make-admin`; /admin lists all groups, creates a group with its first tutor, adds tutors, renames, issues tutor links, moves students; creating tutors, links and moves need a password from the last 10 minutes — cost if wrong: renaming does not ask for the password.
+- Ruling: moving a student keeps the history (the new tutor sees it) and cancels open assignments and open races; custom papers of the old group already taken stay in the history — cost if wrong: an old review might reference a paper the new tutor cannot edit.
+- Ruling: races score ranking XP (daily cap 300) earned in [accepted, accepted + 24 h), race bonuses excluded; win +10 XP, draw +5 each (0 if nobody practised); badges Rayo (first win) and Piloto (5 finished) — cost if wrong: a student capped for the day cannot catch up until the next day.
+- Ruling: 3 toques per rolling 24 h, 3 open races per student, one open race per pair (unique index); both students must share scores and the group ranking must be on; the tutor's practice profile never races; no free text — cost if wrong: a very active class hits the limits.
+- Ruling: races settle lazily (group page, Today, any race action) in the same transaction, idempotent through the xp_events unique key — cost if wrong: a finished race shows as finished only when someone of the group opens the app.
+- Ruling: neutral language ("estudiante"), ranks Timonel/Comandante, badge "Rapidez con seguridad" — cost if wrong: none.
+- Final review (fresh agent): no critical findings. Fixed:
+  - race history crossed groups after a move ("moves a student…" now also checks that recent is empty), RED→GREEN;
+  - open races survived opt-out or the ranking being switched off; settleRaces now cancels them ("stopping sharing… cancels open races"), RED→GREEN;
+  - a 0–0 draw promised +5 XP (unit "promises only the bonus that is actually paid"), RED→GREEN;
+  - an admin could issue a reset link for another admin ("adds a second tutor…" refuses admin accounts), RED→GREEN;
+  - an open exam from the old group survived a move ("moving a student abandons an exam left open"), RED→GREEN;
+  - bonus dated on the settle day instead of the end day ("the race bonus is dated on the day the race ended"), RED→GREEN.
+- Ruling (after review): giveToque locks both profiles in id order before settling, serialising the opponent's cap and a concurrent move; the same lock order (profiles, then races) is used by moveStudent — cost if wrong: none.
+- minor (deferred): timeLeft is computed during server render of the group page (can drift by a few seconds on hydration).

@@ -21,6 +21,13 @@ export async function requireGuardian(req: Request): Promise<Actor> {
   return a;
 }
 
+/** The super admin (a guardian account with the admin flag). Anyone else gets 403. */
+export async function requireAdmin(req: Request): Promise<Actor> {
+  const a = await requireGuardian(req);
+  if (!a.isAdmin) throw new Forbidden();
+  return a;
+}
+
 /** Guardian of the family owning profileId. A profile outside the family is indistinguishable from a missing one (404). */
 export async function requireGuardianOf(req: Request, profileId: string): Promise<Actor> {
   const a = await requireGuardian(req);

@@ -42,7 +42,7 @@ export default async function ProfileReport({ params }: { params: Promise<{ id: 
   const focusUnits = UNITS.map((u) => ({ id: u.id, name: u.name, skills: SKILLS.filter((s) => s.unit === u.id && familiesForSkill(s.id).length > 0).map((s) => ({ id: s.id, name: s.name })) })).filter((u) => u.skills.length);
   return (
     <main className="page grid">
-      <p className="small"><Link href="/guardian">← Familia</Link></p>
+      <p className="small"><Link href="/guardian">← Grupo</Link></p>
       <div className="spread"><h1 style={{ margin: 0 }}>{p!.alias}</h1>
         <div className="row"><Link className="btn secondary sm" href={`/guardian/settings?profile=${id}`}>Ajustes y datos</Link><Link className="btn secondary sm" href={`/guardian/assignments?profile=${id}`}>Asignar práctica</Link></div></div>
 

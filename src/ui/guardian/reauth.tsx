@@ -46,12 +46,12 @@ export function useReauth(): { run: <T>(fn: () => Promise<T>) => Promise<T>; dia
 }
 
 /** One-time setup link: shown once, copyable, with its expiry. */
-export function LinkBox({ link, purpose }: { link: string; purpose: string }) {
+export function LinkBox({ link, purpose, who = "al estudiante" }: { link: string; purpose: string; who?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="card grid" role="status">
       <strong>{purpose === "reset" ? "Enlace para restablecer la contraseña" : "Enlace de acceso"}</strong>
-      <p className="small muted" style={{ margin: 0 }}>De un solo uso, válido durante 72 horas. Entrégaselo directamente a la alumna: no se vuelve a mostrar y no se envía ningún correo.</p>
+      <p className="small muted" style={{ margin: 0 }}>De un solo uso, válido durante 72 horas. Entrégaselo directamente {who}: no se vuelve a mostrar y no se envía ningún correo.</p>
       <div className="row nowrap">
         <input aria-label="Enlace de acceso" readOnly value={link} onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, minWidth: 0 }} />
         <button type="button" className="btn secondary sm" onClick={async () => { await navigator.clipboard.writeText(link).catch(() => {}); setCopied(true); }}>{copied ? "Copiado" : "Copiar"}</button>

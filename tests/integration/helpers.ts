@@ -2,7 +2,7 @@ import { query } from "@/server/db";
 
 export const PROFILE_TABLES = [
   "profile_settings", "skill_state", "sessions", "exercises", "session_items", "attempts", "hint_events", "xp_events", "daily_activity",
-  "personal_bests", "badges", "assignments", "exam_results", "exam_answers", "guardian_notes", "diagnostic_baselines", "profile_focus",
+  "personal_bests", "badges", "assignments", "exam_results", "exam_answers", "guardian_notes", "diagnostic_baselines", "profile_focus", "races",
 ] as const;
 
 /** Wipe all family data between tests (catalogue rows stay). */

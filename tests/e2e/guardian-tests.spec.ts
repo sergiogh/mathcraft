@@ -19,7 +19,7 @@ test("guardian writes a question, builds and previews a paper, assigns it timed;
   await page.getByRole("link", { name: "Tus preguntas" }).click();
   await page.getByLabel("Enunciado de la pregunta").fill("Se corta una pizza en 4 trozos iguales. Te comes 3. ¿Qué parte te has comido, en decimal?");
   await page.getByLabel("Respuesta correcta (por ejemplo 2,5 o 3/4)").fill("0,75");
-  await page.getByLabel("Prueba la respuesta: escribe lo que podría escribir la alumna").fill("3/4");
+  await page.getByLabel("Prueba la respuesta: escribe lo que podría escribir un estudiante").fill("3/4");
   await page.getByRole("button", { name: "Comprobar" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Aceptada." })).toBeVisible();
   await page.getByLabel("Solución paso a paso (opcional, un paso por línea)").fill("3 out of 4 is 3/4\n3 ÷ 4 = 0,75");

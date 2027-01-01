@@ -8,7 +8,7 @@ export function rankSprint<T extends SprintRow>(rows: T[]): (T & { score: number
 }
 
 /** Same XP → same rank; display order by alias. */
-export function rankXp(rows: { alias: string; xp: number }[]): { alias: string; xp: number; rank: number }[] {
+export function rankXp<T extends { alias: string; xp: number }>(rows: T[]): (T & { rank: number })[] {
   const sorted = [...rows].sort((a, b) => b.xp - a.xp || a.alias.localeCompare(b.alias));
   return sorted.map((r) => ({ ...r, rank: 1 + sorted.filter((o) => o.xp > r.xp).length }));
 }

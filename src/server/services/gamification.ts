@@ -213,6 +213,6 @@ export async function leaderboard(c: Queryable, actor: Actor, q: LeaderboardQuer
   const xpRows = (await c.query<{ id: string; alias: string; xp: string }>(
     `SELECT p.id, p.alias, COALESCE(sum(x.ranking_points), 0) xp FROM profiles p LEFT JOIN xp_events x ON x.profile_id = p.id AND x.local_date >= $2 AND x.local_date < $3
      WHERE p.id = ANY($1) GROUP BY p.id, p.alias`, [ids, week, addDays(week, 7)])).rows;
-  const xp = rankXp(xpRows.map((r) => ({ alias: r.alias, xp: Number(r.xp) })));
+  const xp = rankXp(xpRows.map((r) => ({ alias: r.alias, xp: Number(r.xp), me: r.id === actor.profileId })));
   return { scope: "family", visible: true, challengeId: ch.id, version: ch.version, duration, week, rows, xp };
 }

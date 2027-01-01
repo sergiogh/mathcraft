@@ -66,7 +66,7 @@ export function QuestionForm({ groups, initial }: { groups: { unit: string; skil
           <label htmlFor="qf-req">La respuesta debe ser</label>
           <select id="qf-req" value={require} onChange={(e) => { setRequire(e.target.value as Require); setProbeResult(null); }}>{REQUIRE.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select>
           <div className="row">
-            <label htmlFor="qf-probe">Prueba la respuesta: escribe lo que podría escribir la alumna</label>
+            <label htmlFor="qf-probe">Prueba la respuesta: escribe lo que podría escribir un estudiante</label>
             <input id="qf-probe" value={probe} maxLength={32} style={{ width: "8rem" }} onChange={(e) => setProbe(e.target.value)} />
             <button type="button" className="btn secondary sm" onClick={async () => {
               try { setProbeResult((await apiFetch<{ message: string }>("/api/v1/guardian/questions/check", { body: { value, require, text: probe } })).message); }
@@ -85,7 +85,7 @@ export function QuestionForm({ groups, initial }: { groups: { unit: string; skil
             </div>
           ))}
           {choices.length < 6 && <div><button type="button" className="btn ghost sm" onClick={() => setChoices((xs) => [...xs, { text: "", correct: false }])}>Añadir opción</button></div>}
-          <p className="muted small" style={{ margin: 0 }}>Las opciones se mezclan para cada alumna.</p>
+          <p className="muted small" style={{ margin: 0 }}>Las opciones se mezclan para cada estudiante.</p>
         </fieldset>
       )}
       <label htmlFor="qf-sol">Solución paso a paso (opcional, un paso por línea)</label>

@@ -35,7 +35,7 @@ export default function ProfilePage() {
               <option value="off">Oculto</option><option value="calm">Discreto (solo en sprints)</option><option value="visible">Siempre visible</option>
             </select>
           </label>
-          {!s.sandbox && <label className="row" style={{ display: "flex" }}><input type="checkbox" checked={s.sharingOptIn} onChange={(e) => save({ sharingOptIn: e.target.checked })} /> Mostrar mis puntuaciones de sprint en la clasificación familiar</label>}
+          {!s.sandbox && <label className="row" style={{ display: "flex" }}><input type="checkbox" checked={s.sharingOptIn} onChange={(e) => save({ sharingOptIn: e.target.checked })} /> Mostrar mis puntuaciones de sprint en la clasificación del grupo</label>}
         </section>
       )}
       <button className="btn secondary" onClick={async () => { if (!(await logout())) alert(LOGOUT_FAILED); }}>Cerrar sesión</button>

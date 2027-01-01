@@ -1,11 +1,13 @@
-export type BadgeCode = "FRAC_10_2DAYS" | "CHECKED_5_PROBLEMS" | "RECOVERED_3" | "SPRINT_20_90" | "SPEEDUP_15";
+export type BadgeCode = "FRAC_10_2DAYS" | "CHECKED_5_PROBLEMS" | "RECOVERED_3" | "SPRINT_20_90" | "SPEEDUP_15" | "RACE_WIN" | "RACE_5";
 
 export const BADGES: Record<BadgeCode, { name: string; description: string }> = {
   FRAC_10_2DAYS: { name: "Cazafracciones", description: "10 aciertos independientes en fracciones en al menos dos días" },
   CHECKED_5_PROBLEMS: { name: "Doble comprobación", description: "5 problemas resueltos con comprobación correcta" },
   RECOVERED_3: { name: "Remontada", description: "3 conceptos recuperados tras un error" },
   SPRINT_20_90: { name: "Sprint constante", description: "20 aciertos en un sprint con al menos un 90 % de precisión" },
-  SPEEDUP_15: { name: "Más rápida y segura", description: "mediana un 15 % más rápida en una habilidad, manteniendo ≥ 90 % de precisión" },
+  SPEEDUP_15: { name: "Rapidez con seguridad", description: "mediana un 15 % más rápida en una habilidad, manteniendo ≥ 90 % de precisión" },
+  RACE_WIN: { name: "Rayo", description: "ganar una carrera de puntos contra alguien de tu grupo" },
+  RACE_5: { name: "Piloto", description: "terminar 5 carreras de puntos, ganes o no" },
 };
 
 export type BadgeInput = {

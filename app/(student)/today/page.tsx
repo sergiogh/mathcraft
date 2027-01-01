@@ -11,6 +11,9 @@ import { HUE } from "@/ui/progress/hues";
 import { StartSession } from "@/ui/shell/StartSession";
 import { shortDate } from "@/ui/shell/dates";
 import { localDate } from "@/engine/time";
+import { withTx } from "@/server/tx";
+import { racesView } from "@/server/services/races";
+import { RaceStrip } from "@/ui/group/RaceStrip";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Hoy" };
@@ -37,6 +40,7 @@ export default async function TodayPage() {
   const today = pr.calendar.find((d) => d.localDate === localDate(new Date().toISOString(), a.tz));
   const best = pr.records.sort((x, y) => y.score - x.score)[0];
   const firstRun = Number(diag!.n) === 0;
+  const races = await withTx((c) => racesView(c, a));
 
   return (
     <main className="page grid">
@@ -65,6 +69,8 @@ export default async function TodayPage() {
         </div>
         <p className="muted small" style={{ margin: 0 }}>{pr.nextGoal}{pr.streak.freezesAvailable ? ` · ${pr.streak.freezesAvailable} ${pr.streak.freezesAvailable === 1 ? "comodín de racha listo" : "comodines de racha listos"}` : ""}</p>
       </section>
+
+      <RaceStrip incoming={races.incoming} active={races.active} recent={races.recent} />
 
       {openExam && (
         <section className="card spread" aria-labelledby="open-exam">

@@ -2,16 +2,16 @@ import fs from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-export const state = () => JSON.parse(fs.readFileSync("tests/e2e/.state.json", "utf8")) as { password: string; guardian: string; student: string; profileId: string };
+export const state = () => JSON.parse(fs.readFileSync("tests/e2e/.state.json", "utf8")) as { password: string; guardian: string; student: string; rival: string; profileId: string };
 
-export async function login(page: Page, who: "student" | "guardian") {
+export async function login(page: Page, who: "student" | "guardian" | "rival") {
   const s = state();
   await page.request.get("/api/test/reset-limits");
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(s[who]);
   await page.getByLabel("Contraseña").fill(s.password);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await page.waitForURL(who === "student" ? "**/today" : "**/guardian");
+  await page.waitForURL(who === "guardian" ? "**/guardian" : "**/today");
 }
 
 export async function noSeriousA11y(page: Page) {

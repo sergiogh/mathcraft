@@ -19,6 +19,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:seed:dev": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed-dev.ts",
     "create-guardian": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/create-guardian.ts",
+    "make-admin": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/make-admin.ts",
     "reset-guardian": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/reset-guardian.ts",
     "icons": "tsx scripts/icons.tsx"
   },

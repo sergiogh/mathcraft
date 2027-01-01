@@ -13,10 +13,11 @@ export default async function GuardianLayout({ children }: { children: ReactNode
       <header className="topbar">
         <Link href="/guardian" className="who"><span>MathQuest · Tutor</span></Link>
         <nav aria-label="Consola del tutor" className="row">
-          <Link href="/guardian">Familia</Link>
+          <Link href="/guardian">Grupo</Link>
           <Link href="/guardian/papers">Exámenes</Link>
           <Link href="/guardian/assignments">Tareas</Link>
           <Link href="/guardian/settings">Ajustes</Link>
+          {a.isAdmin && <Link href="/admin">Admin</Link>}
           <PracticeLink />
           <GuardianSignOut email={a.email} />
         </nav>

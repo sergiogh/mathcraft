@@ -70,9 +70,9 @@ export default async function ChallengesPage() {
       </section>
 
       <section className="card grid" aria-labelledby="family">
-        <h2 id="family" style={{ margin: 0 }}>Clasificación familiar</h2>
+        <h2 id="family" style={{ margin: 0 }}>Clasificación del grupo</h2>
         {!board.visible ? (
-          <p className="muted small" style={{ margin: 0 }}>{board.reason === "not_opted_in" ? "Activa compartir en tu perfil para ver la clasificación familiar." : "La clasificación familiar está desactivada. No pasa nada: lo que cuenta son tus mejores marcas."}</p>
+          <p className="muted small" style={{ margin: 0 }}>{board.reason === "not_opted_in" ? "Activa compartir en tu perfil para ver la clasificación del grupo." : "La clasificación del grupo está desactivada. No pasa nada: lo que cuenta son tus mejores marcas."}</p>
         ) : (
           <table className="data"><caption className="sr-only">Esta semana, tablas de multiplicar 60 s</caption>
             <thead><tr><th>#</th><th>Nombre</th><th>Puntos</th></tr></thead>

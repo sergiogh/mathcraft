@@ -34,8 +34,8 @@ export function ProfileSettings({ profileId, initial, units }: { profileId: stri
       </fieldset>
       <label htmlFor="tz">Zona horaria (para rachas y días)</label>
       <input id="tz" name="timezone" defaultValue={initial.timezone} />
-      <h3 style={{ marginBottom: 0 }}>Familia</h3>
-      <label className="row nowrap"><input type="checkbox" name="ranking" defaultChecked={initial.rankingEnabled} /> Clasificación familiar (solo participan quienes la activan; hacen falta 2 o más)</label>
+      <h3 style={{ marginBottom: 0 }}>Grupo</h3>
+      <label className="row nowrap"><input type="checkbox" name="ranking" defaultChecked={initial.rankingEnabled} /> Clasificación del grupo (solo participan quienes la activan; hacen falta 2 o más)</label>
       <label htmlFor="ret">Conservar las respuestas detalladas durante (meses)</label>
       <input id="ret" name="retention" type="number" min={1} max={60} defaultValue={initial.retentionMonths} />
       {msg && <p className={msg.ok ? "small" : "error"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}

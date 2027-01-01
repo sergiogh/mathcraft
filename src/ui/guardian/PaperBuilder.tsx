@@ -70,7 +70,7 @@ export function PaperBuilder({ initial, groups, questions }: {
         setSlots((xs) => [...xs, { kind: "bank", skillId: String(f.get("skill")), level: Number(f.get("level")) as 1 | 2 | 3, count: Number(f.get("count")), criterion: String(f.get("criterion")) as Criterion, points: "1" }]);
       }}>
         <h2 id="bank-h" style={{ margin: 0 }}>Añadir del banco de preguntas</h2>
-        <p className="muted small" style={{ margin: 0 }}>Cada alumna recibe números nuevos cada vez.</p>
+        <p className="muted small" style={{ margin: 0 }}>Cada estudiante recibe números nuevos cada vez.</p>
         <label htmlFor="pb-skill">Habilidad</label>
         <select id="pb-skill" name="skill">{groups.map((g) => <optgroup key={g.unit} label={g.unit}>{g.skills.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</optgroup>)}</select>
         <div className="row">

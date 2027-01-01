@@ -22,7 +22,7 @@ export default async function AssignmentsPage({ searchParams }: { searchParams: 
   return (
     <main className="page grid">
       <h1>Tareas</h1>
-      {profiles.length === 0 ? <p className="muted">Añade primero una alumna.</p> : (
+      {profiles.length === 0 ? <p className="muted">Añade primero un estudiante.</p> : (
         <AssignForm profiles={profiles.map((p) => ({ id: p.profileId, name: p.alias }))} groups={groups} papers={papers.map((p) => ({ id: p.id, name: p.name, minutes: p.minutes }))} initialPaper={papers.some((p) => p.id === paper) ? paper : undefined} initialProfile={profiles.some((p) => p.profileId === profile) ? profile : undefined} />
       )}
       <section className="card" aria-labelledby="list-h">

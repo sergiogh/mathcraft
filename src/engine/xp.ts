@@ -32,8 +32,8 @@ export const levelFromXp = (xp: number) => 1 + Math.floor(Math.max(0, xp) / XP_P
 export const RANKS = [
   { minLevel: 1, name: "Grumete" },
   { minLevel: 5, name: "Navegante" },
-  { minLevel: 10, name: "Cartógrafa" },
-  { minLevel: 20, name: "Capitana" },
+  { minLevel: 10, name: "Timonel" },
+  { minLevel: 20, name: "Comandante" },
   { minLevel: 40, name: "Almirante de los Números" },
 ];
 export const rankFor = (level: number) => [...RANKS].reverse().find((r) => level >= r.minLevel)!;

@@ -1,10 +1,10 @@
 # Glosario y guía de estilo (texto visible)
 
-Fuente: especificación original (`docs/reference/original-spec-es.md`) y el vocabulario de Matemáticas de 1.º ESO / PAI. Todo el texto que ve la alumna o el tutor está en español de España. El código, los comentarios, los logs y la documentación técnica siguen en inglés.
+Fuente: especificación original (`docs/reference/original-spec-es.md`) y el vocabulario de Matemáticas de 1.º ESO / PAI. Todo el texto que ve el estudiante o el tutor está en español de España. El código, los comentarios, los logs y la documentación técnica siguen en inglés.
 
 ## Reglas de estilo
 
-- A la alumna se le habla de **tú**, en frases cortas, sin tono infantil ni condescendiente. Ejemplos: «Calcula.», «Escribe el resultado como fracción irreducible.», «¡Correcto!», «Casi. Revisa el signo.».
+- Al estudiante se le habla de **tú**, en frases cortas, sin tono infantil ni condescendiente. Ejemplos: «Calcula.», «Escribe el resultado como fracción irreducible.», «¡Correcto!», «Casi. Revisa el signo.».
 - Al tutor se le habla de **tú**, con un tono neutro y directo.
 - Decimales con **coma** (2,35). Fracciones `a/b` en el texto plano. El signo menos es «−» (U+2212), igual que ahora.
 - Unidades: `€` detrás del número con espacio (`5,15 €`), `m`, `L`, `kg`, `min`, `s`, `h`.
@@ -22,6 +22,7 @@ Fuente: especificación original (`docs/reference/original-spec-es.md`) y el voc
 | Today | Hoy |
 | Train | Entrenar |
 | Challenges | Retos |
+| Group | Grupo / Mi grupo |
 | Progress | Progreso |
 | Profile | Perfil |
 | Mission (normal / short / intensive) | Misión (normal / corta / intensiva) |
@@ -214,7 +215,7 @@ Formas cortas en selectores: «A · Conocimiento», «B · Patrones», «C · Co
 
 ## Gamificación
 
-- **Rangos:** Grumete (1), Navegante (5), Cartógrafa (10), Capitana (20), Almirante de los Números (40).
+- **Rangos:** Grumete (1), Navegante (5), Timonel (10), Comandante (20), Almirante de los Números (40).
 - **Logros:**
 
 | Logro | Condición |
@@ -223,7 +224,9 @@ Formas cortas en selectores: «A · Conocimiento», «B · Patrones», «C · Co
 | Doble comprobación | 5 problemas resueltos con comprobación correcta |
 | Remontada | 3 conceptos recuperados tras un error |
 | Sprint constante | 20 aciertos en un sprint con al menos un 90 % de precisión |
-| Más rápida y segura | mediana un 15 % más rápida en una habilidad, manteniendo ≥ 90 % de precisión |
+| Rayo | ganar una carrera de puntos contra alguien de tu grupo |
+| Piloto | terminar 5 carreras de puntos, ganes o no |
+| Rapidez con seguridad | mediana un 15 % más rápida en una habilidad, manteniendo ≥ 90 % de precisión |
 
 - **Retos sprint:**
   - Tablas del 2 al 12
@@ -232,6 +235,9 @@ Formas cortas en selectores: «A · Conocimiento», «B · Patrones», «C · Co
   - Fracciones equivalentes
   - Decimales por 10, 100 y 1000
   - Cuadrados
+
+- **Grupo:** una clase, una familia o un grupo de amistades. Cada estudiante está en un solo grupo; cada grupo tiene uno o más tutores.
+- **Toque / carrera de puntos:** un estudiante da un toque a alguien de su grupo; si acepta, empieza una carrera de 24 h y gana quien sume más XP practicando (+10 XP; empate +5 cada uno). «Dar un toque», «¡Acepto la carrera!», «Ahora no», «Revancha».
 
 ## Lecciones (títulos)
 

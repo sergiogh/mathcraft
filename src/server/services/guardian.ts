@@ -25,13 +25,13 @@ export async function listProfiles(c: Queryable, actor: Actor) {
     `SELECT p.id, p.alias, p.avatar_id, u.email, u.password_hash IS NOT NULL active,
             (SELECT max(a.submitted_at) FROM attempts a WHERE a.profile_id = p.id) last_active
      FROM profiles p JOIN users u ON u.profile_id = p.id WHERE p.family_id = $1 AND NOT p.sandbox ORDER BY p.created_at`, [actor.familyId]);
-  const fam = (await c.query("SELECT ranking_enabled, timezone, retention_months FROM families WHERE id = $1", [actor.familyId])).rows[0];
+  const fam = (await c.query("SELECT name, ranking_enabled, timezone, retention_months FROM families WHERE id = $1", [actor.familyId])).rows[0];
   const profiles = [];
   for (const p of r.rows) {
     const streak = computeStreak(await loadDays(c, p.id), localDate(new Date().toISOString(), fam.timezone));
     profiles.push({ profileId: p.id, alias: p.alias, avatarId: p.avatar_id, email: p.email, setupPending: !p.active, lastActive: p.last_active?.toISOString() ?? null, streak: streak.current });
   }
-  return { family: { rankingEnabled: fam.ranking_enabled, timezone: fam.timezone, retentionMonths: fam.retention_months }, profiles };
+  return { family: { name: fam.name as string, rankingEnabled: fam.ranking_enabled, timezone: fam.timezone, retentionMonths: fam.retention_months }, profiles };
 }
 
 export async function createStudent(c: PoolClient, actor: Actor, emailRaw: string, alias: string): Promise<{ profileId: string; link: string }> {

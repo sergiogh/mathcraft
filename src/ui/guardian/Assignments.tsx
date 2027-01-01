@@ -25,7 +25,7 @@ export function AssignForm({ profiles, groups, papers, initialProfile, initialPa
       } catch (err) { setError((err as ApiError).message); setOk(false); }
     }}>
       <h2 id="new-h" style={{ margin: 0 }}>Asignar</h2>
-      <label htmlFor="as-profile">Alumna</label>
+      <label htmlFor="as-profile">Estudiante</label>
       <select id="as-profile" name="profile" defaultValue={initialProfile ?? profiles[0]?.id}>{profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
       <fieldset className="row"><legend>Qué</legend>
         <label className="row"><input type="radio" name="what" checked={what === "skills"} onChange={() => setWhat("skills")} /> Practicar habilidades</label>
@@ -39,14 +39,14 @@ export function AssignForm({ profiles, groups, papers, initialProfile, initialPa
       </>) : (<>
         <label htmlFor="as-paper">Examen</label>
         <select id="as-paper" name="paper" defaultValue={initialPaper}>{papers.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.minutes} min</option>)}</select>
-        <label className="row"><input type="checkbox" name="timed" defaultChecked /> Con tiempo (la alumna no puede desactivar el cronómetro)</label>
+        <label className="row"><input type="checkbox" name="timed" defaultChecked /> Con tiempo (el estudiante no puede desactivar el cronómetro)</label>
       </>)}
       <label htmlFor="as-label">Título (opcional)</label>
       <input id="as-label" name="label" maxLength={80} />
       <label htmlFor="as-due">Fecha de entrega (opcional)</label>
       <input id="as-due" name="due" type="date" />
       {error && <p className="error" role="alert">{error}</p>}
-      {ok && <p role="status" className="small">Asignada. Aparece en la pantalla Hoy de la alumna.</p>}
+      {ok && <p role="status" className="small">Asignada. Aparece en la pantalla Hoy del estudiante.</p>}
       <div><button className="btn">Asignar</button></div>
     </form>
   );

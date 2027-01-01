@@ -33,6 +33,8 @@ async function seedFamilyGraph() {
   await query("INSERT INTO diagnostic_baselines(profile_id, session_id) VALUES ($1, $2)", [pid, s!.id]);
   await query("INSERT INTO profile_focus(profile_id, skill_id) VALUES ($1, 'FRA.add')", [pid]);
   await query("INSERT INTO audit_events(family_id, action) VALUES ($1, 'test')", [f!.id]);
+  const [q] = await query<{ id: string }>("INSERT INTO profiles(family_id, alias) VALUES ($1, 'Rival') RETURNING id", [f!.id]);
+  await query("INSERT INTO races(family_id, challenger_id, opponent_id) VALUES ($1, $2, $3)", [f!.id, pid, q!.id]);
   return f!.id;
 }
 

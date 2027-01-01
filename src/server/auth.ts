@@ -56,6 +56,8 @@ export type Actor = {
   userId: string; role: "guardian" | "student"; familyId: string; profileId: string | null; tz: string; recentAuthAt: string; sessionId: string; email: string;
   /** True for a guardian using their private practice profile. */
   sandbox: boolean;
+  /** Super admin: creates groups and tutors. Set only by scripts/make-admin.ts. */
+  isAdmin: boolean;
 };
 
 const cache = new WeakMap<Request, Promise<Actor | null>>();
@@ -70,8 +72,8 @@ export function getActor(req: Request): Promise<Actor | null> {
 async function resolve(req: Request): Promise<Actor | null> {
   const t = readCookie(req);
   if (!t || t.length > 100) return null;
-  const [r] = await query<{ sid: string; user_id: string; role: "guardian" | "student"; family_id: string; profile_id: string | null; tz: string; reauth_at: Date; stale: boolean; email: string; sandbox: boolean }>(
-    `SELECT s.id sid, u.id user_id, u.role, u.family_id, COALESCE(u.profile_id, u.sandbox_profile_id) profile_id, u.email, COALESCE(p.timezone, f.timezone) tz, s.reauth_at, COALESCE(p.sandbox, false) sandbox,
+  const [r] = await query<{ sid: string; user_id: string; role: "guardian" | "student"; family_id: string; profile_id: string | null; tz: string; reauth_at: Date; stale: boolean; email: string; sandbox: boolean; is_admin: boolean }>(
+    `SELECT s.id sid, u.id user_id, u.role, u.family_id, COALESCE(u.profile_id, u.sandbox_profile_id) profile_id, u.email, COALESCE(p.timezone, f.timezone) tz, s.reauth_at, COALESCE(p.sandbox, false) sandbox, u.is_admin,
             s.last_seen_at < now() - interval '1 day' stale
      FROM auth_sessions s JOIN users u ON u.id = s.user_id JOIN families f ON f.id = u.family_id LEFT JOIN profiles p ON p.id = COALESCE(u.profile_id, u.sandbox_profile_id)
      WHERE s.token_hash = $1 AND s.expires_at > now() AND u.disabled_at IS NULL`, [sha256(t)]);
@@ -80,7 +82,7 @@ async function resolve(req: Request): Promise<Actor | null> {
     await query(`UPDATE auth_sessions SET last_seen_at = now(), expires_at = now() + interval '${SESSION_DAYS} days' WHERE id = $1`, [r.sid]);
     queueCookie(req, sessionCookie(t));
   }
-  return { userId: r.user_id, role: r.role, familyId: r.family_id, profileId: r.profile_id, tz: r.tz, recentAuthAt: r.reauth_at.toISOString(), sessionId: r.sid, email: r.email, sandbox: r.sandbox };
+  return { userId: r.user_id, role: r.role, familyId: r.family_id, profileId: r.profile_id, tz: r.tz, recentAuthAt: r.reauth_at.toISOString(), sessionId: r.sid, email: r.email, sandbox: r.sandbox, isAdmin: r.is_admin };
 }
 
 /** Re-enter password for destructive guardian actions. */
